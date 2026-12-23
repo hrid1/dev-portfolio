@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { site } from "@/src/data/site";
 import "./globals.css";
 
 const geist = Geist({
@@ -8,9 +9,13 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Aminul Islam Sagor | Software Engineer",
-  description:
-    "Software engineer building thoughtful web and mobile products.",
+  title: `${site.name} | ${site.role}`,
+  description: site.description,
+  openGraph: {
+    type: "website",
+    title: `${site.name} | ${site.role}`,
+    description: site.description,
+  },
 };
 
 export default function RootLayout({

@@ -1,198 +1,81 @@
-"use client";
+import Image from "next/image";
+import { Braces, Handshake, Headset } from "lucide-react";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import SectionHeading from "@/src/components/SectionHeading";
+import { experiences } from "@/src/data/experience";
 
-import {
-  experiences,
-  type Experience as ExperienceType,
-} from "@/src/data/experience";
+const groupIcons = {
+  Engineering: Braces,
+  "Business & Solutions": Handshake,
+  "Operations & Support": Headset,
+};
 
 export default function Experience() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(0);
-
-  const toggleExperience = (index: number) => {
-    setActiveIndex((current) => (current === index ? null : index));
-  };
-
   return (
-    <section
-      id="experience"
-      className="section border-t border-black/[0.07]"
-    >
+    <section id="experience" tabIndex={-1} className="section">
       <div className="container">
-        {/* Header */}
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#92928d]">
-              04 — Experience
-            </p>
-          </div>
+        <SectionHeading title="Experience" />
 
-          <div>
-            <h2 className="max-w-[650px] text-[clamp(2.8rem,5vw,5rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-[#111111]">
-              Where I&apos;ve worked.
-            </h2>
+        <div className="experience-timeline section-content border-y border-line">
+          {experiences.map((experience) => (
+            <article key={experience.company} data-scroll-motion="experience" className="experience-entry">
+              <p className="experience-period section-label">{experience.period}</p>
+              <span className="experience-rail" aria-hidden="true" />
 
-            <p className="mt-7 max-w-[560px] text-base leading-7 text-[#777770]">
-              Experience working across software development, mobile products,
-              business systems, and real-world engineering environments.
-            </p>
-          </div>
-        </div>
+              <div className="experience-content min-w-0">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <Image
+                    src={experience.logo}
+                    alt=""
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="mt-0.5 size-10 shrink-0 rounded-lg object-contain sm:size-12"
+                  />
+                  <div>
+                    <h3 className="feature-title">
+                      {experience.company}
+                    </h3>
+                    <p className="group-title mt-2">
+                      {experience.role}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-5 text-caption">{experience.location}</p>
+                  </div>
+                </div>
 
-        {/* Experience rows */}
-        <div className="mt-20 border-t border-black/[0.08]">
-          {experiences.map((experience, index) => (
-            <ExperienceItem
-              key={`${experience.company}-${experience.period}`}
-              experience={experience}
-              isOpen={activeIndex === index}
-              onToggle={() => toggleExperience(index)}
-            />
+                <p className="body-copy mt-4 max-w-[640px]">
+                  {experience.description}
+                </p>
+
+                <div className="experience-responsibilities mt-5 grid gap-x-8 md:grid-cols-2">
+                  {experience.groups.map(({ title, details }) => {
+                    const Icon = groupIcons[title];
+
+                    return (
+                      <div key={title} className="border-t border-line pt-3 pb-4">
+                        <h4 className="group-title flex items-center gap-2">
+                          <Icon aria-hidden="true" size={17} strokeWidth={1.5} className="shrink-0 text-forest-ink" />
+                          {title}
+                        </h4>
+                        <div className="body-copy-small mt-2 space-y-2">
+                          {details.map((detail) => <p key={detail}>{detail}</p>)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <dl className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+                  <dt className="section-label">Technologies</dt>
+                  <dd className="min-w-0 leading-6 text-copy">
+                    {experience.technologies.join(", ")}
+                  </dd>
+                </dl>
+              </div>
+            </article>
           ))}
         </div>
       </div>
     </section>
-  );
-}
-
-type ExperienceItemProps = {
-  experience: ExperienceType;
-  isOpen: boolean;
-  onToggle: () => void;
-};
-
-function ExperienceItem({
-  experience,
-  isOpen,
-  onToggle,
-}: ExperienceItemProps) {
-  return (
-    <div className="border-b border-black/[0.08]">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="
-          group
-          grid w-full
-          gap-5
-          py-8
-          text-left
-          transition-all
-          duration-300
-          md:grid-cols-[180px_1fr_1fr_48px]
-          md:items-center
-          md:py-10
-        "
-      >
-        {/* Period */}
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#92928d]">
-          {experience.period}
-        </p>
-
-        {/* Role */}
-        <div>
-          <h3 className="text-xl font-semibold tracking-[-0.03em] text-[#171715] md:text-2xl">
-            {experience.role}
-          </h3>
-        </div>
-
-        {/* Company */}
-        <div>
-          <p className="text-sm font-medium text-[#555550]">
-            {experience.company}
-          </p>
-
-          {experience.location && (
-            <p className="mt-1 text-xs text-[#999991]">
-              {experience.location}
-            </p>
-          )}
-        </div>
-
-        {/* Arrow */}
-        <div className="hidden justify-end md:flex">
-          <span
-            className="
-              flex h-10 w-10
-              items-center justify-center
-              rounded-full
-              border border-black/[0.08]
-              transition-all duration-300
-              group-hover:bg-black
-              group-hover:text-white
-            "
-          >
-            <ChevronDown
-              size={17}
-              className={`transition-transform duration-300 ${
-                isOpen ? "rotate-180" : ""
-              }`}
-            />
-          </span>
-        </div>
-      </button>
-
-      {/* Expandable content */}
-      <div
-        className={`grid transition-all duration-500 ${
-          isOpen
-            ? "grid-rows-[1fr] opacity-100"
-            : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
-        <div className="overflow-hidden">
-          <div className="pb-10 md:ml-[180px]">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-16">
-              {/* Description */}
-              <div>
-                <p className="max-w-[520px] text-[15px] leading-7 text-[#6f6f69]">
-                  {experience.description}
-                </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {experience.technologies.map((technology) => (
-                    <span
-                      key={technology}
-                      className="
-                        rounded-full
-                        border border-black/[0.08]
-                        px-3 py-1.5
-                        text-xs
-                        text-[#777770]
-                      "
-                    >
-                      {technology}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Responsibilities */}
-              <div>
-                <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#999991]">
-                  What I worked on
-                </p>
-
-                <ul className="space-y-3">
-                  {experience.responsibilities.map((item) => (
-                    <li
-                      key={item}
-                      className="flex gap-3 text-sm leading-6 text-[#666660]"
-                    >
-                      <span className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-[#777770]" />
-
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }

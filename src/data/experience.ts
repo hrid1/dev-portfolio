@@ -1,72 +1,57 @@
-export type Experience = {
-  period: string;
-  role: string;
-  company: string;
-  location?: string;
-  description: string;
-  responsibilities: string[];
-  technologies: string[];
-};
+import softvenceLogo from "@/src/assets/experience/softvence.png";
+import shafacodeLogo from "@/src/assets/experience/shafacode.png";
+import { site } from "@/src/data/site";
 
-export const experiences: Experience[] = [
+export const experiences = [
   {
-    period: "2026 — PRESENT",
-    role: "Software Engineer",
-    company: "Qsoft Precise Assistance",
-    location: "Dhaka, Bangladesh",
+    period: "Jun 2025 – Present",
+    role: "Software Developer & Sales Executive",
+    company: site.company,
+    logo: softvenceLogo,
+    location: site.location,
     description:
-      "Working on production software systems, feature development, API integration, maintenance, and improving existing applications.",
-    responsibilities: [
-      "Develop and maintain production features.",
-      "Integrate frontend applications with backend APIs.",
-      "Debug and improve existing systems.",
-      "Work with existing codebases and development workflows.",
+      "Build and maintain web applications, SaaS products, and business dashboards, working with clients from discovery through delivery and ongoing support.",
+    groups: [
+      {
+        title: "Engineering",
+        details: [
+          "Turn client requirements into application features and integrate them with REST APIs.",
+          "Work with developers, designers, QA, and project managers to validate features and resolve issues.",
+        ],
+      },
+      {
+        title: "Business & Solutions",
+        details: [
+          "Present software solutions, define project scope, and negotiate agreements to help turn inquiries into projects.",
+        ],
+      },
     ],
-    technologies: [
-      "JavaScript",
-      "React",
-      "Android",
-      "REST API",
-      "Git",
-    ],
+    technologies: ["React", "Next.js", "TypeScript", "REST APIs"],
   },
   {
-    period: "2025",
-    role: "Junior Flutter Developer Intern",
-    company: "CraftyCode Tech",
-    location: "Bangladesh",
+    period: "Jan 2026 – Aug 2026",
+    role: "Solutions Engineer",
+    company: "ShafaCode",
+    logo: shafacodeLogo,
+    location: "Remote · Project-based",
     description:
-      "Worked on Flutter application development and gained practical experience building mobile products.",
-    responsibilities: [
-      "Built Flutter UI and application features.",
-      "Worked with reusable components and responsive layouts.",
-      "Integrated APIs and managed application state.",
-      "Collaborated within an existing development workflow.",
+      "Developed and supported full-stack features for MeghSwar Courier, a commercial delivery management platform.",
+    groups: [
+      {
+        title: "Engineering",
+        details: [
+          "Built REST APIs, PostgreSQL structures, and business logic for merchants, parcel booking, and shipment tracking.",
+          "Implemented role-based access and supported data validation.",
+        ],
+      },
+      {
+        title: "Operations & Support",
+        details: [
+          "Supported delivery charges and merchant payments.",
+          "Used SQL to verify transactions and investigate billing discrepancies for merchants and delivery partners.",
+        ],
+      },
     ],
-    technologies: [
-      "Flutter",
-      "Dart",
-      "REST API",
-      "Git",
-    ],
+    technologies: ["REST APIs", "PostgreSQL", "SQL", "Role-based access control"],
   },
-  {
-    period: "2024",
-    role: "Software / IT Intern",
-    company: "Mutual Trust Bank",
-    location: "Bangladesh",
-    description:
-      "Completed an internship while gaining practical exposure to enterprise technology environments and software operations.",
-    responsibilities: [
-      "Worked within an enterprise IT environment.",
-      "Learned operational software workflows.",
-      "Collaborated with technical teams.",
-      "Documented and supported assigned technical tasks.",
-    ],
-    technologies: [
-      "Enterprise Systems",
-      "Networking",
-      "IT Operations",
-    ],
-  },
-];
+] as const;

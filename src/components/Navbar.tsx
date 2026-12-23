@@ -1,165 +1,151 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+
+import { site } from "@/src/data/site";
 
 const navItems = [
+  { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Work", href: "#work" },
   { label: "Experience", href: "#experience" },
+  { label: "Expertise", href: "#skills" },
 ];
+
+const contactItem = { label: "Contact", href: "#contact" };
+const mobileItems = [...navItems, contactItem];
+const sectionIds = [...navItems.map(({ href }) => href.slice(1)), "education", "contact"];
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("#home");
+  const [scrolled, setScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((section) => section !== null);
+    let frame: number | undefined;
+
+    function updateSection() {
+      frame = undefined;
+      const marker = Math.min(180, window.innerHeight / 3);
+      const scrollPosition = window.scrollY;
+      let currentSection = "#home";
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > marker) break;
+        currentSection = `#${section.id}`;
+      }
+
+      if (scrollPosition + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        currentSection = contactItem.href;
+      }
+
+      setActiveSection(currentSection);
+      setScrolled(scrollPosition > 12);
+    }
+
+    function scheduleUpdate() {
+      frame ??= window.requestAnimationFrame(updateSection);
+    }
+
+    function handleResize() {
+      if (window.innerWidth >= 768) setMobileOpen(false);
+      scheduleUpdate();
+    }
+
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("hashchange", scheduleUpdate);
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("hashchange", scheduleUpdate);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <header className="fixed left-0 top-0 z-50 w-full px-4 pt-5">
-      <div
-        className="
-          mx-auto flex max-w-[1180px]
-          items-center justify-between
-          rounded-2xl
-          border border-black/[0.07]
-          bg-[#f5f4ef]/90
-          px-5 py-3
-          shadow-[0_8px_30px_rgba(0,0,0,0.04)]
-          backdrop-blur-xl
-          md:px-6
-        "
-      >
-        {/* Brand */}
+    <header
+      className="site-navbar sticky top-0 z-50"
+      data-scrolled={scrolled ? "" : undefined}
+      onBlur={(event) => {
+        if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setMobileOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && mobileOpen) {
+          setMobileOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
+      <div className="container grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
         <a
           href="#home"
-          className="group flex items-center gap-3"
-          aria-label="Go to homepage"
+          onClick={() => setMobileOpen(false)}
+          className="navbar-monogram col-start-1 row-start-1 inline-flex min-h-11 min-w-11 items-center justify-self-start pr-1 text-[2.3rem] leading-none font-semibold tracking-[-0.09em] md:text-[2.5rem]"
+          aria-label={`${site.name}, home`}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#151515] text-xs font-semibold text-white">
-            AS
-          </div>
-
-          <div className="leading-tight">
-            <p className="text-sm font-semibold tracking-[-0.02em]">
-              Aminul Islam Sagor
-            </p>
-
-            <p className="hidden text-[11px] text-[#85857f] sm:block">
-              Software Engineer
-            </p>
-          </div>
+          <span aria-hidden="true">h<span className="navbar-monogram-dot">.</span></span>
         </a>
 
-        {/* Desktop */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => (
+        <nav aria-label="Main navigation" className="col-start-2 row-start-1 hidden items-center gap-1 md:flex lg:gap-3">
+          {navItems.map(({ label, href }) => (
             <a
-              key={item.label}
-              href={item.href}
-              className="
-                relative rounded-full
-                px-4 py-2
-                text-sm font-medium
-                text-[#666660]
-                transition-all duration-300
-                hover:bg-black/[0.04]
-                hover:text-[#111111]
-              "
+              key={href}
+              href={href}
+              aria-current={activeSection === href ? "location" : undefined}
+              className="nav-section inline-flex min-h-11 items-center px-2.5 py-2 text-sm font-medium lg:px-3"
             >
-              {item.label}
+              {label}
             </a>
           ))}
-
-          <a
-            href="#contact"
-            className="
-              ml-2 flex items-center gap-2
-              rounded-full
-              bg-[#151515]
-              px-5 py-2.5
-              text-sm font-medium
-              text-white
-              transition-all duration-300
-              hover:-translate-y-[1px]
-              hover:bg-[#2a2a2a]
-            "
-          >
-            Let&apos;s talk
-
-            <ArrowUpRight
-              size={15}
-              strokeWidth={1.8}
-            />
-          </a>
         </nav>
 
-        {/* Mobile button */}
-        <button
-          type="button"
-          aria-label="Toggle navigation"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="
-            flex h-10 w-10
-            items-center justify-center
-            rounded-full
-            border border-black/[0.08]
-            md:hidden
-          "
+        <a
+          href={contactItem.href}
+          aria-current={activeSection === contactItem.href ? "location" : undefined}
+          className="navbar-contact col-start-3 row-start-1 hidden min-h-11 items-center justify-self-end gap-2 rounded-full bg-ink-black px-4 text-sm font-semibold text-on-dark hover:bg-charcoal md:inline-flex lg:px-5"
         >
-          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          <span>{contactItem.label}</span>
+          <ArrowUpRight aria-hidden="true" size={15} />
+        </a>
+
+        <button
+          ref={menuButton}
+          type="button"
+          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMobileOpen((open) => !open)}
+          className="col-start-3 row-start-1 grid size-11 cursor-pointer place-items-center justify-self-end rounded-full transition-colors hover:bg-black/5 md:hidden"
+        >
+          {mobileOpen ? <X aria-hidden="true" size={22} strokeWidth={1.5} /> : <Menu aria-hidden="true" size={22} strokeWidth={1.5} />}
         </button>
       </div>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div
-          className="
-            mx-auto mt-2 max-w-[1180px]
-            rounded-2xl
-            border border-black/[0.07]
-            bg-[#f5f4ef]/95
-            p-3
-            shadow-[0_15px_40px_rgba(0,0,0,0.08)]
-            backdrop-blur-xl
-            md:hidden
-          "
-        >
-          <nav className="flex flex-col">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="
-                  rounded-xl
-                  px-4 py-3
-                  text-sm font-medium
-                  text-[#555550]
-                  transition-colors
-                  hover:bg-black/[0.04]
-                  hover:text-black
-                "
-              >
-                {item.label}
-              </a>
-            ))}
-
+      <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!mobileOpen} className="navbar-mobile absolute inset-x-0 top-full max-h-[calc(100dvh_-_var(--navbar-height))] overflow-y-auto bg-canvas md:hidden">
+        <div className="container pb-5">
+          {mobileItems.map(({ label, href }) => (
             <a
-              href="#contact"
+              key={href}
+              href={href}
+              aria-current={activeSection === href ? "location" : undefined}
               onClick={() => setMobileOpen(false)}
-              className="
-                mt-2 flex items-center
-                justify-between rounded-xl
-                bg-[#151515]
-                px-4 py-3
-                text-sm font-medium
-                text-white
-              "
+              className="nav-section flex min-h-12 items-center py-2 pr-7 text-base font-medium"
             >
-              Let&apos;s talk
-              <ArrowUpRight size={16} />
+              {label}
             </a>
-          </nav>
+          ))}
         </div>
-      )}
+      </nav>
     </header>
   );
 }
